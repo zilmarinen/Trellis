@@ -10,6 +10,15 @@ import Proscenium
 
 public class SceneViewController: NSViewController {
     
+    // MARK: Gesture Recognizers
+    
+    private lazy var panGestureRecognizer = with(NSPanGestureRecognizer()) {
+        
+        $0.target = self
+        $0.action = #selector(gestureRecognizer(_:))
+        $0.buttonMask = ButtonMask.both.rawValue
+    }
+    
     // MARK: Controls
         
     private lazy var toolButton = with(NSButton()) {
@@ -61,9 +70,9 @@ public class SceneViewController: NSViewController {
         $0.image = .init(icon: .switch)
     }
     
-    private lazy var sceneView = with(SceneView()) {
+    private lazy var sceneView = with(SceneView(viewModel.scene)) {
         
-        $0.scene.grid = .init(viewModel.zoomLevel.lattice)
+        $0.translatesAutoresizingMaskIntoConstraints = false
     }
     
     private let viewModel: ViewModel
@@ -91,6 +100,8 @@ public class SceneViewController: NSViewController {
         view.addSubview(optionsButton)
         view.addSubview(cursorControl)
         view.addSubview(viewButton)
+        
+        sceneView.addGestureRecognizer(panGestureRecognizer)
         
         NSLayoutConstraint.activate([
             
@@ -120,6 +131,60 @@ public class SceneViewController: NSViewController {
     }
 }
 
+public extension SceneViewController {
+    
+    // MARK: Keyboard Events
+    
+    override func keyDown(with event: NSEvent) {
+        
+        guard !event.isARepeat,
+              let keyCode = KeyCode(rawValue: event.keyCode) else { return }
+        
+        switch keyCode {
+            
+        case .one: viewModel.update(zoomLevel: .x1)
+        case .two: viewModel.update(zoomLevel: .x2)
+        case .three: viewModel.update(zoomLevel: .x4)
+        default:
+            
+            return super.keyDown(with: event)
+        }
+        
+        sceneView.becomeDirty()
+    }
+    
+    // MARK: Mouse / Trackpad Events
+        
+    override func mouseMoved(with event: NSEvent) {
+        
+        super.mouseMoved(with: event)
+        
+        let point = sceneView.convert(event.locationInWindow,
+                                      from: nil)
+
+        cursorControl.hit = sceneView.hit(point)
+    }
+    
+    override func scrollWheel(with event: NSEvent) {
+        
+        super.scrollWheel(with: event)
+        
+        guard event.hasPreciseScrollingDeltas,
+              event.phase != [] || event.momentumPhase != [] else {
+            
+            guard abs(event.scrollingDeltaX) > 0.0 else { return }
+            
+            let alternate = event.modifierFlags.contains(.shift)
+            
+            return pan(camera: .init(x: alternate ? 0.0 : event.scrollingDeltaX,
+                                     y: alternate ? event.scrollingDeltaX : 0.0))
+        }
+        
+        pan(camera: .init(x: event.scrollingDeltaX,
+                          y: event.scrollingDeltaY))
+    }
+}
+
 private extension SceneViewController {
     
     @objc
@@ -141,6 +206,18 @@ private extension SceneViewController {
             
         default: fatalError("Invalid sender")
         }
+    }
+    
+    @objc
+    func gestureRecognizer(_ sender: NSPanGestureRecognizer) {
+        
+        let translation = panGestureRecognizer.translation(in: sceneView)
+                    
+        sender.setTranslation(.zero,
+                              in: sceneView)
+        
+        pan(camera: .init(x: translation.x,
+                          y: -translation.y))
     }
     
     func presentToolsMenu(_ sender: NSButton) {
@@ -167,5 +244,23 @@ private extension SceneViewController {
     
     func presentViewOptions(_ sender: NSButton) {
         
+    }
+}
+
+// MARK: Camera
+
+private extension SceneViewController {
+    
+    func pan(camera delta: CGPoint) {
+        
+        let previous = sceneView.focus
+        
+        sceneView.pan(delta)
+        
+        let current = sceneView.focus
+        
+        guard previous != current else { return }
+        
+        viewModel.update(focus: current)
     }
 }
