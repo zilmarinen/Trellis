@@ -47,7 +47,7 @@ public enum Tool: CaseIterable, Identifiable {
         case .foliage: .init(.fern)
         case .footpath: .init(.graniteGray)
         case .portals: .init(.mistyMoss)
-        case .stairs: .init(.macaroniCheese)
+        case .stairs: .init(.neonCarrot)
         case .surface: .init(.dirt)
         case .water: .init(.pacificBlue)
         }

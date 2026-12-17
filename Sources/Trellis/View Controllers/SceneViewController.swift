@@ -129,17 +129,43 @@ private extension SceneViewController {
             
         case toolButton:
             
-            break
+            presentToolsMenu(sender)
             
         case optionsButton:
             
-            break
+            presentToolOptions(sender)
             
         case viewButton:
             
-            break
+            presentViewOptions(sender)
             
         default: fatalError("Invalid sender")
         }
+    }
+    
+    func presentToolsMenu(_ sender: NSButton) {
+        
+        let menu = ToolMenu(viewModel.tool) { [weak self] tool in
+            
+            guard let self else { return }
+            
+            self.viewModel.update(tool: tool)
+            
+            self.toolButton.image = tool.image
+            self.toolButton.title = tool.id
+            self.toolButton.bezelColor = tool.color
+        }
+        
+        menu.popUp(positioning: menu.items.last,
+                   at: sender.bounds.origin,
+                   in: sender)
+    }
+    
+    func presentToolOptions(_ sender: NSButton) {
+        
+    }
+    
+    func presentViewOptions(_ sender: NSButton) {
+        
     }
 }

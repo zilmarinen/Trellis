@@ -4,7 +4,7 @@
 import PackageDescription
 
 let package = Package(name: "Trellis",
-                      platforms: [.macOS(.v15)],
+                      platforms: [.macOS(.v27)],
                       products: [.library(name: "Trellis",
                                           targets: ["Trellis"])],
                       dependencies: [.package(path: "../Apiary"),
