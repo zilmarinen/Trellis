@@ -6,27 +6,79 @@
 //
 
 import Deltille
+import Foundation
 import Harvest
+import Proscenium
 
 @MainActor
 internal class ViewModel {
     
-    private(set) var tool: Tool = .surface
-    
     private(set) var focus: Triangle = .zero
     
-    private(set) var zoomLevel: ZoomLevel = .x2
+    private(set) var tool: Tool = .surface
+    private(set) var biome: Biome = .scrubland
+    private(set) var fluid: Fluid = .river
     
-    internal lazy var scene = EditorScene(zoomLevel.lattice)
+    internal let sceneManager: SceneManager
+    
+    internal init(_ undoManager: UndoManager?) {
+        
+        self.sceneManager = .init(.x2,
+                                  undoManager)
+    }
 }
 
 internal extension ViewModel {
+    
+    // MARK: Mouse / Trackpad Events
+    
+    func handle(leftClick hit: Hit) {
+        
+        switch tool {
+            
+        case .surface:
+            
+            sceneManager.surface(elevate: biome,
+                                 keys: hit.vertex.vertices + [hit.vertex])
+            
+        default: break
+        }
+    }
+    
+    func handle(rightClick hit: Hit) {
+        
+        switch tool {
+            
+        case .surface:
+            
+            sceneManager.surface(lower: hit.vertex.vertices + [hit.vertex])
+            
+        default: break
+        }
+    }
+}
+
+internal extension ViewModel {
+    
+    // MARK: Biome
+    
+    func update(biome value: Biome) {
+        
+        biome = value
+    }
     
     // MARK: Focus
     
     func update(focus value: Triangle) {
         
         focus = value
+    }
+    
+    // MARK: Fluid
+    
+    func update(fluid value: Fluid) {
+        
+        fluid = value
     }
     
     // MARK: Tool
@@ -40,8 +92,6 @@ internal extension ViewModel {
     
     func update(zoomLevel value: ZoomLevel) {
         
-        zoomLevel = value
-        
-        scene.grid = .init(zoomLevel.lattice)
+        sceneManager.update(zoomLevel: value)
     }
 }

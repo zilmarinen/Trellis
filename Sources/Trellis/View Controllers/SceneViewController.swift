@@ -12,10 +12,24 @@ public class SceneViewController: NSViewController {
     
     // MARK: Gesture Recognizers
     
+    private lazy var leftClickGestureRecognizer = with(NSClickGestureRecognizer()) {
+        
+        $0.target = self
+        $0.action = #selector(clickGestureRecognizer(_:))
+        $0.buttonMask = ButtonMask.left.rawValue
+    }
+    
+    private lazy var rightClickGestureRecognizer = with(NSClickGestureRecognizer()) {
+        
+        $0.target = self
+        $0.action = #selector(clickGestureRecognizer(_:))
+        $0.buttonMask = ButtonMask.right.rawValue
+    }
+    
     private lazy var panGestureRecognizer = with(NSPanGestureRecognizer()) {
         
         $0.target = self
-        $0.action = #selector(gestureRecognizer(_:))
+        $0.action = #selector(panGestureRecognizer(_:))
         $0.buttonMask = ButtonMask.both.rawValue
     }
     
@@ -70,16 +84,16 @@ public class SceneViewController: NSViewController {
         $0.image = .init(icon: .switch)
     }
     
-    private lazy var sceneView = with(SceneView(viewModel.scene)) {
+    private lazy var sceneView = with(SceneView(viewModel.sceneManager.scene)) {
         
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
     
     private let viewModel: ViewModel
     
-    public required init() {
+    public required init(_ undoManager: UndoManager?) {
         
-        self.viewModel = .init()
+        self.viewModel = .init(undoManager)
         
         super.init(nibName: nil,
                    bundle: nil)
@@ -102,6 +116,8 @@ public class SceneViewController: NSViewController {
         view.addSubview(viewButton)
         
         sceneView.addGestureRecognizer(panGestureRecognizer)
+        sceneView.addGestureRecognizer(leftClickGestureRecognizer)
+        sceneView.addGestureRecognizer(rightClickGestureRecognizer)
         
         NSLayoutConstraint.activate([
             
@@ -209,7 +225,30 @@ private extension SceneViewController {
     }
     
     @objc
-    func gestureRecognizer(_ sender: NSPanGestureRecognizer) {
+    func clickGestureRecognizer(_ sender: NSClickGestureRecognizer) {
+        
+        let point = sender.location(in: sceneView)
+
+        let hit = sceneView.hit(point)
+        
+        switch sender {
+            
+        case leftClickGestureRecognizer:
+            
+            viewModel.handle(leftClick: hit)
+            
+        case rightClickGestureRecognizer:
+            
+            viewModel.handle(rightClick: hit)
+            
+        default: fatalError("Invalid sender")
+        }
+        
+        sceneView.becomeDirty()
+    }
+    
+    @objc
+    func panGestureRecognizer(_ sender: NSPanGestureRecognizer) {
         
         let translation = panGestureRecognizer.translation(in: sceneView)
                     
