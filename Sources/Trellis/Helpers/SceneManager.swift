@@ -10,6 +10,13 @@ import Foundation
 import Harvest
 import Proscenium
 
+internal protocol SceneManagerDelegate: @MainActor AnyObject {
+    
+    func sceneManager(didApplyCommand manager: SceneManager)
+    
+    func sceneManager(didUndoCommand manager: SceneManager)
+}
+
 @MainActor
 internal class SceneManager {
     
@@ -17,13 +24,17 @@ internal class SceneManager {
     
     internal let scene: EditorScene
     private let undoManager: UndoManager?
+    private weak var delegate: SceneManagerDelegate?
     
     internal init(_ zoomLevel: ZoomLevel,
-                  _ undoManager: UndoManager?) {
+                  _ undoManager: UndoManager?,
+                  _ delegate: SceneManagerDelegate) {
+        
+        self.zoomLevel = zoomLevel
+        self.undoManager = undoManager
+        self.delegate = delegate
         
         self.scene = .init(zoomLevel.lattice)
-        self.undoManager = undoManager
-        self.zoomLevel = zoomLevel
     }
 }
 
@@ -129,23 +140,30 @@ private extension SceneManager {
         for command in commands {
             
             command.apply(in: scene)
-            
-            undoManager?.registerUndo(withTarget: self) { target in
-                
-                target.undo(command)
-            }
         }
-        
-        undoManager?.endUndoGrouping()
-    }
-    
-    func undo(_ command: EditorCommand) {
-        
-        command.undo(in: scene)
         
         undoManager?.registerUndo(withTarget: self) { target in
             
-            target.apply([command])
+            target.undo(commands)
         }
+        
+        undoManager?.endUndoGrouping()
+        
+        delegate?.sceneManager(didApplyCommand: self)
+    }
+    
+    func undo(_ commands: [EditorCommand]) {
+        
+        for command in commands {
+            
+            command.undo(in: scene)
+        }
+        
+        undoManager?.registerUndo(withTarget: self) { target in
+            
+            target.apply(commands)
+        }
+        
+        delegate?.sceneManager(didUndoCommand: self)
     }
 }

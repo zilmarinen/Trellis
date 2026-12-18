@@ -21,10 +21,9 @@ internal class ViewModel {
     
     internal let sceneManager: SceneManager
     
-    internal init(_ undoManager: UndoManager?) {
+    internal init(_ sceneManager: SceneManager) {
         
-        self.sceneManager = .init(.x2,
-                                  undoManager)
+        self.sceneManager = sceneManager
     }
 }
 
@@ -95,12 +94,5 @@ internal extension ViewModel {
     func update(tool value: Tool) {
         
         tool = value
-    }
-    
-    // MARK: Zoom Level
-    
-    func update(zoomLevel value: ZoomLevel) {
-        
-        sceneManager.update(zoomLevel: value)
     }
 }

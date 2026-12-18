@@ -6,7 +6,20 @@
 //
 
 import AppKit
+import Deltille
+import Foundation
 import Proscenium
+
+public protocol SceneViewControllerDataSource: @MainActor AnyObject {
+
+    func undoManager(for controller: SceneViewController) -> UndoManager?
+}
+
+public protocol SceneViewControllerDelegate: @MainActor AnyObject {
+    
+    func sceneViewController(didApplyCommand controller: SceneViewController)
+    func sceneViewController(didUndoCommand controller: SceneViewController)
+}
 
 public class SceneViewController: NSViewController {
     
@@ -84,16 +97,25 @@ public class SceneViewController: NSViewController {
         $0.image = .init(icon: .switch)
     }
     
-    private lazy var sceneView = with(SceneView(viewModel.sceneManager.scene)) {
+    private lazy var sceneView = with(SceneView(sceneManager.scene)) {
         
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
     
-    private let viewModel: ViewModel
+    private lazy var sceneManager = SceneManager(.x2,
+                                                 dataSource?.undoManager(for: self),
+                                                 self)
     
-    public required init(_ undoManager: UndoManager?) {
+    private lazy var viewModel = ViewModel(sceneManager)
+    
+    private weak var dataSource: SceneViewControllerDataSource?
+    private weak var delegate: SceneViewControllerDelegate?
+    
+    public required init(_ dataSource: SceneViewControllerDataSource,
+                         _ delegate: SceneViewControllerDelegate) {
         
-        self.viewModel = .init(undoManager)
+        self.dataSource = dataSource
+        self.delegate = delegate
         
         super.init(nibName: nil,
                    bundle: nil)
@@ -155,9 +177,9 @@ public extension SceneViewController {
         
         switch keyCode {
             
-        case .one: viewModel.update(zoomLevel: .x1)
-        case .two: viewModel.update(zoomLevel: .x2)
-        case .three: viewModel.update(zoomLevel: .x4)
+        case .one: sceneManager.update(zoomLevel: .x1)
+        case .two: sceneManager.update(zoomLevel: .x2)
+        case .three: sceneManager.update(zoomLevel: .x4)
         default:
             
             return super.keyDown(with: event)
@@ -195,6 +217,23 @@ public extension SceneViewController {
         
         pan(camera: .init(x: event.scrollingDeltaX,
                           y: event.scrollingDeltaY))
+    }
+}
+
+extension SceneViewController: @MainActor SceneManagerDelegate {
+    
+    internal func sceneManager(didApplyCommand manager: SceneManager) {
+        
+        sceneView.becomeDirty()
+        
+        delegate?.sceneViewController(didApplyCommand: self)
+    }
+    
+    internal func sceneManager(didUndoCommand manager: SceneManager) {
+        
+        sceneView.becomeDirty()
+        
+        delegate?.sceneViewController(didUndoCommand: self)
     }
 }
 
