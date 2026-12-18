@@ -34,7 +34,7 @@ public class SceneViewController: NSViewController {
     }
     
     // MARK: Controls
-        
+    
     private lazy var toolButton = with(NSButton()) {
         
         $0.translatesAutoresizingMaskIntoConstraints = false
@@ -66,7 +66,7 @@ public class SceneViewController: NSViewController {
     }
     
     private lazy var cursorControl = with(CursorControl()) {
-            
+        
         $0.translatesAutoresizingMaskIntoConstraints = false
         $0.refusesFirstResponder = true
     }
@@ -100,12 +100,12 @@ public class SceneViewController: NSViewController {
     }
     
     @available(*, unavailable)
-    required public init?(coder: NSCoder) {
+    public required init?(coder _: NSCoder) {
         
         fatalError("init(coder:) has not been implemented")
     }
     
-    public override func viewDidLoad() {
+    override public func viewDidLoad() {
         
         super.viewDidLoad()
         
@@ -119,31 +119,28 @@ public class SceneViewController: NSViewController {
         sceneView.addGestureRecognizer(leftClickGestureRecognizer)
         sceneView.addGestureRecognizer(rightClickGestureRecognizer)
         
-        NSLayoutConstraint.activate([
-            
-            sceneView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            sceneView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            sceneView.topAnchor.constraint(equalTo: view.topAnchor),
-            sceneView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            
-            toolButton.centerYAnchor.constraint(equalTo: cursorControl.centerYAnchor),
-            toolButton.leftAnchor.constraint(equalTo: view.leftAnchor,
-                                             constant: .padding),
-             
-            optionsButton.centerYAnchor.constraint(equalTo: cursorControl.centerYAnchor),
-            optionsButton.leftAnchor.constraint(equalTo: toolButton.rightAnchor,
-                                                constant: .padding),
-            
-            cursorControl.bottomAnchor.constraint(equalTo: view.bottomAnchor,
-                                                  constant: -.spacing),
-            cursorControl.rightAnchor.constraint(equalTo: viewButton.leftAnchor,
-                                                 constant: -.spacing),
-                                                 
-            viewButton.centerYAnchor.constraint(equalTo: cursorControl.centerYAnchor),
-            viewButton.widthAnchor.constraint(equalToConstant: .buttonSize),
-            viewButton.rightAnchor.constraint(equalTo: view.rightAnchor,
-                                              constant: -.padding)
-        ])
+        NSLayoutConstraint.activate([sceneView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                                     sceneView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                                     sceneView.topAnchor.constraint(equalTo: view.topAnchor),
+                                     sceneView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+                                     
+                                     toolButton.centerYAnchor.constraint(equalTo: cursorControl.centerYAnchor),
+                                     toolButton.leftAnchor.constraint(equalTo: view.leftAnchor,
+                                                                      constant: .padding),
+                                     
+                                     optionsButton.centerYAnchor.constraint(equalTo: cursorControl.centerYAnchor),
+                                     optionsButton.leftAnchor.constraint(equalTo: toolButton.rightAnchor,
+                                                                         constant: .padding),
+                                     
+                                     cursorControl.bottomAnchor.constraint(equalTo: view.bottomAnchor,
+                                                                           constant: -.spacing),
+                                     cursorControl.rightAnchor.constraint(equalTo: viewButton.leftAnchor,
+                                                                          constant: -.spacing),
+                                     
+                                     viewButton.centerYAnchor.constraint(equalTo: cursorControl.centerYAnchor),
+                                     viewButton.widthAnchor.constraint(equalToConstant: .buttonSize),
+                                     viewButton.rightAnchor.constraint(equalTo: view.rightAnchor,
+                                                                       constant: -.padding)])
     }
 }
 
@@ -170,14 +167,14 @@ public extension SceneViewController {
     }
     
     // MARK: Mouse / Trackpad Events
-        
+    
     override func mouseMoved(with event: NSEvent) {
         
         super.mouseMoved(with: event)
         
         let point = sceneView.convert(event.locationInWindow,
                                       from: nil)
-
+        
         cursorControl.hit = sceneView.hit(point)
     }
     
@@ -228,7 +225,7 @@ private extension SceneViewController {
     func clickGestureRecognizer(_ sender: NSClickGestureRecognizer) {
         
         let point = sender.location(in: sceneView)
-
+        
         let hit = sceneView.hit(point)
         
         switch sender {
@@ -251,7 +248,7 @@ private extension SceneViewController {
     func panGestureRecognizer(_ sender: NSPanGestureRecognizer) {
         
         let translation = panGestureRecognizer.translation(in: sceneView)
-                    
+        
         sender.setTranslation(.zero,
                               in: sceneView)
         
@@ -265,11 +262,11 @@ private extension SceneViewController {
             
             guard let self else { return }
             
-            self.viewModel.update(tool: tool)
+            viewModel.update(tool: tool)
             
-            self.toolButton.image = tool.image
-            self.toolButton.title = tool.id
-            self.toolButton.bezelColor = tool.color
+            toolButton.image = tool.image
+            toolButton.title = tool.id
+            toolButton.bezelColor = tool.color
         }
         
         menu.popUp(positioning: menu.items.last,
@@ -277,13 +274,9 @@ private extension SceneViewController {
                    in: sender)
     }
     
-    func presentToolOptions(_ sender: NSButton) {
-        
-    }
+    func presentToolOptions(_: NSButton) {}
     
-    func presentViewOptions(_ sender: NSButton) {
-        
-    }
+    func presentViewOptions(_: NSButton) {}
 }
 
 // MARK: Camera

@@ -36,7 +36,8 @@ internal extension SceneManager {
         
         apply(keys.map {
             
-            let existing = scene.sample(surface: $0) ?? .init(empty: $0)
+            let existing = scene.sample(surface: $0) ?? .init(empty: $0,
+                                                              biome)
             
             return .surface(old: existing,
                             new: .init($0,
@@ -63,12 +64,46 @@ internal extension SceneManager {
         
         apply(keys.map {
             
-            let existing = scene.sample(surface: $0) ?? .init(empty: $0)
+            let existing = scene.sample(surface: $0) ?? .init(empty: $0,
+                                                              biome)
             
             return .surface(old: existing,
                             new: .init($0,
                                        biome,
                                        existing.elevation))
+        })
+    }
+}
+
+internal extension SceneManager {
+ 
+    //MARK: Water
+    
+    func water(elevate fluid: Fluid,
+               keys: [Triangle]) {
+        
+        apply(keys.map {
+            
+            let existing = scene.sample(water: $0) ?? .init(empty: $0,
+                                                            fluid)
+            
+            return .water(old: existing,
+                          new: .init($0,
+                                     existing.fluid,
+                                     existing.elevation + 1))
+        })
+    }
+    
+    func water(lower keys: [Triangle]) {
+        
+        apply(keys.map {
+            
+            let existing = scene.sample(water: $0) ?? .init(empty: $0)
+            
+            return .water(old: existing,
+                          new: .init($0,
+                                     existing.fluid,
+                                     existing.elevation - 1))
         })
     }
 }
@@ -88,10 +123,10 @@ internal extension SceneManager {
 private extension SceneManager {
     
     func apply(_ commands: [EditorCommand]) {
-     
+        
         undoManager?.beginUndoGrouping()
         
-        commands.forEach { command in
+        for command in commands {
             
             command.apply(in: scene)
             

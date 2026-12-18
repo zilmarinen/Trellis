@@ -23,11 +23,11 @@ internal extension EditorCommand {
         
         switch self {
             
-        case .surface(_, let new):
+        case let .surface(_, new):
             
             scene.set(surface: new)
             
-        case .water(_, let new):
+        case let .water(_, new):
             
             scene.set(water: new)
         }
@@ -37,11 +37,11 @@ internal extension EditorCommand {
         
         switch self {
             
-        case .surface(let old, _):
+        case let .surface(old, _):
             
             scene.set(surface: old)
             
-        case .water(let old, _):
+        case let .water(old, _):
             
             scene.set(water: old)
         }

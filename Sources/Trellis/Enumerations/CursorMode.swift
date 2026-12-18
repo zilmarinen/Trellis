@@ -10,7 +10,7 @@ internal enum CursorMode: Identifiable {
     case tile
     case vertex
     
-    public var id: String {
+    var id: String {
         
         switch self {
             

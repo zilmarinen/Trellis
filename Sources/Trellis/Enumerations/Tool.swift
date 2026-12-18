@@ -28,7 +28,7 @@ public enum Tool: CaseIterable, Identifiable {
         switch self {
             
         case .bridges: "Bridges"
-        case .buildings: "Builings"
+        case .buildings: "Buildings"
         case .foliage: "Foliage"
         case .footpath: "Footpath"
         case .portals: "Portals"
@@ -42,7 +42,7 @@ public enum Tool: CaseIterable, Identifiable {
         
         switch self {
             
-        case .bridges: .init(.antiqueBrass)
+        case .bridges: .init(.springGreen)
         case .buildings: .init(.brickRed)
         case .foliage: .init(.fern)
         case .footpath: .init(.graniteGray)

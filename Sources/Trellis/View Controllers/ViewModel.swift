@@ -41,6 +41,11 @@ internal extension ViewModel {
             sceneManager.surface(elevate: biome,
                                  keys: hit.vertex.vertices + [hit.vertex])
             
+        case .water:
+            
+            sceneManager.water(elevate: fluid,
+                               keys: hit.vertex.tiles)
+            
         default: break
         }
     }
@@ -52,6 +57,10 @@ internal extension ViewModel {
         case .surface:
             
             sceneManager.surface(lower: hit.vertex.vertices + [hit.vertex])
+            
+        case .water:
+            
+            sceneManager.water(lower: hit.vertex.tiles)
             
         default: break
         }

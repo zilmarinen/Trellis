@@ -22,7 +22,7 @@ internal extension NSImage {
         case `switch` = "switch.2"
         
         case tree
-
+        
         case waves = "water.waves"
     }
     
